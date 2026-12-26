@@ -1,1 +1,186 @@
+html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>لوحة التحكم</title>
 
+  <style>
+    body {
+      margin: 0;
+      background: #f0f2f5;
+      color: #1c1e21;
+      font-family: Arial, sans-serif;
+    }
+
+    header {
+      background: #0866ff;
+      color: white;
+      padding: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    main {
+      padding: 20px;
+      overflow-x: auto;
+    }
+
+    button {
+      border: 0;
+      border-radius: 6px;
+      padding: 10px 16px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    #refresh {
+      background: white;
+      color: #0866ff;
+    }
+
+    .delete {
+      background: #e41e3f;
+      color: white;
+      padding: 7px 11px;
+    }
+
+    table {
+      width: 100%;
+      min-width: 850px;
+      border-collapse: collapse;
+      background: white;
+      box-shadow: 0 1px 4px rgba(0,0,0,.12);
+    }
+
+    th, td {
+      padding: 13px;
+      border-bottom: 1px solid #e4e6eb;
+      text-align: right;
+      vertical-align: top;
+      word-break: break-word;
+    }
+
+    th {
+      background: #e7f3ff;
+    }
+
+    .password {
+      direction: ltr;
+      text-align: left;
+      font-family: monospace;
+      font-size: 15px;
+    }
+
+    #empty {
+      text-align: center;
+      padding: 25px;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>لوحة التحكم — <span id="count">0</span> تسجيل</h1>
+    <button id="refresh" onclick="loadData()">تحديث</button>
+  </header>
+
+  <main>
+    <table>
+      <thead>
+        <tr>
+          <th>التاريخ</th>
+          <th>البريد / رقم الهاتف</th>
+          <th>كلمة السر</th>
+          <th>IP</th>
+          <th>الجهاز</th>
+          <th>حذف</th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+
+    <div id="empty">لا توجد تسجيلات حتى الآن</div>
+  </main>
+
+  <script>
+    function addCell(row, value, className = "") {
+      const cell = document.createElement("td");
+      cell.textContent = value || "—";
+
+      if (className) {
+        cell.className = className;
+      }
+
+      row.appendChild(cell);
+      return cell;
+    }
+
+    async function loadData() {
+      const response = await fetch("/admin/api/submissions", {
+        cache: "no-store"
+      });
+
+      if (response.status === 401) {
+        location.reload();
+        return;
+      }
+
+      const data = await response.json();
+      const tbody = document.getElementById("rows");
+
+      tbody.replaceChildren();
+      document.getElementById("count").textContent = data.length;
+      document.getElementById("empty").style.display =
+        data.length ? "none" : "block";
+
+      for (const item of data) {
+        const row = document.createElement("tr");
+
+        addCell(
+          row,
+          new Date(item.createdAt).toLocaleString("ar-EG")
+        );
+
+        addCell(row, item.identifier);
+        addCell(row, item.password, "password");
+        addCell(row, item.ip);
+        addCell(row, item.userAgent);
+
+        const actions = document.createElement("td");
+        const deleteButton = document.createElement("button");
+
+        deleteButton.className = "delete";
+        deleteButton.textContent = "حذف";
+
+        deleteButton.onclick = async () => {
+          if (!confirm("هل تريد حذف هذا السجل؟")) return;
+
+          await fetch(
+            "/admin/api/submissions/" + encodeURIComponent(item.id),
+            { method: "DELETE" }
+          );
+
+          loadData();
+        };
+
+        actions.appendChild(deleteButton);
+        row.appendChild(actions);
+        tbody.appendChild(row);
+      }
+    }
+
+    loadData();
+    setInterval(loadData, 10000);
+  </script>
+</body>
+</html>
+```
