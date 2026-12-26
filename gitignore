@@ -1,0 +1,7 @@
+```gitignore
+node_modules/
+data/
+.env
+.vercel/
+.DS_Store
+npm-debug.log*
