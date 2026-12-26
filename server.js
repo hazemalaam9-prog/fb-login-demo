@@ -1,4 +1,3 @@
-```javascript
 const express = require("express");
 const fs = require("fs");
 const path = require("path");
@@ -12,7 +11,9 @@ const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "ChangeMe_123!";
 
 const DATA_FILE =
   process.env.DATA_FILE ||
-  path.join(__dirname, "data", "submissions.json");
+  (process.env.VERCEL
+    ? path.join("/tmp", "submissions.json")
+    : path.join(__dirname, "data", "submissions.json"));
 
 app.disable("x-powered-by");
 app.set("trust proxy", 1);
@@ -32,7 +33,7 @@ function readSubmissions() {
 function saveSubmissions(rows) {
   fs.mkdirSync(path.dirname(DATA_FILE), { recursive: true });
 
-  const temporaryFile = `${DATA_FILE}.tmp`;
+  const temporaryFile = DATA_FILE + ".tmp";
   fs.writeFileSync(temporaryFile, JSON.stringify(rows, null, 2));
   fs.renameSync(temporaryFile, DATA_FILE);
 }
@@ -60,8 +61,9 @@ function adminAuth(req, res, next) {
 }
 
 app.post("/api/login", (req, res) => {
-  const identifier = String(req.body.identifier || "").trim();
-  const password = String(req.body.password || "");
+  const body = req.body || {};
+  const identifier = String(body.identifier || "").trim();
+  const password = String(body.password || "");
 
   if (
     !identifier ||
@@ -79,8 +81,8 @@ app.post("/api/login", (req, res) => {
 
   rows.unshift({
     id: crypto.randomUUID(),
-    identifier,
-    password,
+    identifier: identifier,
+    password: password,
     createdAt: new Date().toISOString(),
     ip: req.ip || "",
     userAgent: String(req.headers["user-agent"] || "").slice(0, 500)
@@ -106,9 +108,12 @@ app.delete("/admin/api/submissions/:id", adminAuth, (req, res) => {
   res.json({ ok: true });
 });
 
-app.get("/healthz", (req, res) => res.send("OK"));
+app.get("/healthz", (req, res) => {
+  res.send("OK");
+});
 
 app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+  console.log("Server running on port " + PORT);
 });
-```
+
+module.exports = app;
