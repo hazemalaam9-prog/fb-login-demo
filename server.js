@@ -322,4 +322,3 @@ if (require.main === module) {
     console.log(`Server running on port ${PORT}`);
     console.log(`Data file: ${DATA_FILE}`);
   });
-}
